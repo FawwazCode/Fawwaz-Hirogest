@@ -61,22 +61,6 @@ type FormStatus = "idle" | "loading" | "success" | "error";
 
 type FieldErrors = Partial<Record<keyof ContactFormData, string>>;
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
-  },
-};
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function formatSocialValue(url: string): string {
@@ -123,13 +107,13 @@ function buildLinks({
 }
 
 const socialLinkClass =
-  "glass-panel group flex items-center gap-4 rounded-2xl px-5 py-4 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.15)] transition-all duration-300 hover:-translate-y-0.5 hover:border-zinc-200/90 hover:shadow-[0_20px_50px_-18px_rgba(239,68,68,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2";
+  "group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white px-4 py-3.5 transition-[border-color,background-color] duration-200 hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2";
 
 const socialIconClass =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zinc-950 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-300 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-zinc-900 group-hover:to-zinc-800 group-hover:shadow-[0_0_22px_rgba(239,68,68,0.35)]";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-white transition-colors duration-200 group-hover:bg-red-700";
 
 const inputBase =
-  "w-full rounded-xl border bg-white/80 px-4 py-3.5 text-sm text-zinc-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] outline-none transition-all duration-300 placeholder:text-zinc-400 hover:border-zinc-300 focus:border-zinc-400 focus:bg-white focus:shadow-[0_0_0_3px_rgba(24,24,27,0.06)] focus:ring-0";
+  "w-full rounded-lg border bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-zinc-400 hover:border-zinc-300 focus:border-red-600 focus:shadow-[0_0_0_3px_rgba(220,38,38,0.1)] focus:ring-0";
 
 function validateClient(data: ContactFormData): FieldErrors {
   const errors: FieldErrors = {};
@@ -227,12 +211,33 @@ export default function Contact({
   const isLoading = status === "loading";
   const inputError = (field: keyof ContactFormData) =>
     fieldErrors[field]
-      ? "border-red-300 focus:border-red-400 focus:shadow-[0_0_0_3px_rgba(239,68,68,0.12)]"
+      ? "border-red-500 focus:border-red-600 focus:shadow-[0_0_0_3px_rgba(220,38,38,0.12)]"
       : "border-zinc-200/80";
+  const sectionVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: reduceMotion ? 0 : 0.07,
+        delayChildren: reduceMotion ? 0 : 0.04,
+      },
+    },
+  };
+  const itemVariants = {
+    hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 14 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reduceMotion ? 0 : 0.55,
+        ease: [0.22, 1, 0.36, 1] as const,
+      },
+    },
+  };
 
   return (
     <section
       id="contact"
+      aria-labelledby="contact-heading"
       className="contact-mesh relative w-full overflow-hidden border-t border-black/5"
     >
       <div className="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.08)_0%,transparent_70%)] blur-3xl" />
@@ -244,18 +249,21 @@ export default function Contact({
         style={{ paddingBottom: "max(5rem, env(safe-area-inset-bottom))" }}
       >
         <motion.div
-          variants={containerVariants}
-          initial="hidden"
+          variants={sectionVariants}
+          initial={reduceMotion ? false : "hidden"}
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
           className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16 lg:items-start"
         >
           <motion.div variants={itemVariants}>
             <div className="max-w-lg">
-              <span className="inline-flex items-center rounded-full border border-zinc-200/80 bg-white/60 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-500 backdrop-blur-sm">
+              <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
                 Get in touch
               </span>
-              <h2 className="mt-5 font-display text-3xl tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
+              <h2
+                id="contact-heading"
+                className="mt-5 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl"
+              >
                 {title}
               </h2>
               <p className="mt-4 text-pretty text-sm leading-relaxed text-zinc-600 sm:text-base">
@@ -295,9 +303,7 @@ export default function Contact({
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <div className="glass-panel relative overflow-hidden rounded-3xl p-6 shadow-[0_24px_80px_-32px_rgba(0,0,0,0.18)] sm:p-8">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.12)_0%,transparent_70%)] blur-2xl" />
-
+            <div className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_16px_50px_-40px_rgba(0,0,0,0.35)] sm:p-8">
               <h3 className="relative text-lg font-semibold tracking-tight text-zinc-950 sm:text-xl">
                 Send a message
               </h3>
@@ -334,6 +340,7 @@ export default function Contact({
               <form
                 ref={formRef}
                 onSubmit={handleSubmit}
+                aria-busy={isLoading}
                 noValidate
                 className="relative mt-8 space-y-5"
               >
@@ -449,11 +456,10 @@ export default function Contact({
                   whileTap={
                     reduceMotion || isLoading ? undefined : { scale: 0.98 }
                   }
-                  className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-zinc-950 px-6 py-4 text-sm font-medium text-white shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)] transition-all duration-300 hover:shadow-[0_16px_48px_-10px_rgba(0,0,0,0.5)] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2"
+                  className="group relative flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-zinc-950 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
                 >
-                  <span className="absolute inset-0 bg-gradient-to-r from-red-600/0 via-red-600/25 to-red-600/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-disabled:opacity-0" />
-                  {isLoading ? (
-                    <Loader2 className="relative h-4 w-4 animate-spin" />
+                    {isLoading ? (
+                      <Loader2 className="relative h-4 w-4 animate-spin motion-reduce:animate-none" />
                   ) : (
                     <Send className="relative h-4 w-4" strokeWidth={1.5} />
                   )}

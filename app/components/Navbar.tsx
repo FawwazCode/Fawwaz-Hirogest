@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 
 const NAV_LINKS = [
   { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience" },
   { href: "#techstack", label: "Tech Stack" },
   { href: "#projects", label: "Projects" },
   { href: "#certificate", label: "Certificate" },
@@ -14,19 +16,34 @@ const NAV_LINKS = [
 type NavLinkProps = {
   href: string;
   label: string;
+  active: boolean;
   onClick?: () => void;
   className?: string;
 };
 
-function NavLink({ href, label, onClick, className = "" }: NavLinkProps) {
+function NavLink({
+  href,
+  label,
+  active,
+  onClick,
+  className = "",
+}: NavLinkProps) {
   return (
     <a
       href={href}
       onClick={onClick}
-      className={`group relative transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 ${className}`}
+      aria-current={active ? "location" : undefined}
+      className={`group relative rounded-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-4 ${
+        active ? "text-zinc-950" : "text-zinc-600"
+      } ${className}`}
     >
       {label}
-      <span className="absolute -bottom-1 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-zinc-950 transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 group-active:scale-x-100" />
+      <span
+        aria-hidden="true"
+        className={`absolute -bottom-2 left-0 h-px w-full origin-left bg-red-600 transition-transform duration-200 ${
+          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+        }`}
+      />
     </a>
   );
 }
@@ -34,45 +51,53 @@ function NavLink({ href, label, onClick, className = "" }: NavLinkProps) {
 function HamburgerButton({
   isOpen,
   onClick,
+  buttonRef,
+  reduceMotion,
 }: {
   isOpen: boolean;
   onClick: () => void;
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
+  reduceMotion: boolean;
 }) {
+  const transition = {
+    duration: reduceMotion ? 0 : 0.2,
+    ease: [0.22, 1, 0.36, 1] as const,
+  };
+
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={onClick}
       aria-expanded={isOpen}
       aria-controls="mobile-nav-menu"
       aria-label={isOpen ? "Close menu" : "Open menu"}
-      className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-zinc-900 transition-colors hover:bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 sm:hidden"
+      className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-900 transition-colors hover:bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 lg:hidden"
     >
       <span className="sr-only">{isOpen ? "Close menu" : "Open menu"}</span>
       <span className="relative flex h-5 w-6 flex-col items-center justify-center">
         <motion.span
           animate={
             isOpen
-              ? { rotate: 45, y: 0, width: 24 }
-              : { rotate: 0, y: -7, width: 24 }
+              ? { rotate: 45, y: 0 }
+              : { rotate: 0, y: -7 }
           }
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute block h-[2px] rounded-full bg-zinc-900"
-          style={{ width: 24 }}
+          transition={transition}
+          className="absolute block h-[2px] w-6 rounded-full bg-zinc-900"
         />
         <motion.span
           animate={isOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          transition={transition}
           className="absolute block h-[2px] w-6 rounded-full bg-zinc-900"
         />
         <motion.span
           animate={
             isOpen
-              ? { rotate: -45, y: 0, width: 24 }
-              : { rotate: 0, y: 7, width: 24 }
+              ? { rotate: -45, y: 0 }
+              : { rotate: 0, y: 7 }
           }
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute block h-[2px] rounded-full bg-zinc-900"
-          style={{ width: 24 }}
+          transition={transition}
+          className="absolute block h-[2px] w-6 rounded-full bg-zinc-900"
         />
       </span>
     </button>
@@ -80,7 +105,11 @@ function HamburgerButton({
 }
 
 export default function Navbar() {
+  const reduceMotion = usePrefersReducedMotion();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLElement>(null);
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -91,96 +120,173 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    const sections = NAV_LINKS.map(({ href }) =>
+      document.querySelector<HTMLElement>(href)
+    ).filter((section): section is HTMLElement => section !== null);
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) =>
+              Math.abs(a.boundingClientRect.top) -
+              Math.abs(b.boundingClientRect.top)
+          )[0];
+
+        if (current) setActiveSection(`#${current.target.id}`);
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.1, 0.25] }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!isMenuOpen) return;
 
     const scrollY = window.scrollY;
-    const { style } = document.body;
+    const bodyStyle = document.body.style;
+    const previousStyles = {
+      overflow: bodyStyle.overflow,
+      position: bodyStyle.position,
+      top: bodyStyle.top,
+      left: bodyStyle.left,
+      right: bodyStyle.right,
+      width: bodyStyle.width,
+    };
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
 
-    style.overflow = "hidden";
-    style.position = "fixed";
-    style.top = `-${scrollY}px`;
-    style.left = "0";
-    style.right = "0";
-    style.width = "100%";
+    bodyStyle.overflow = "hidden";
+    bodyStyle.position = "fixed";
+    bodyStyle.top = `-${scrollY}px`;
+    bodyStyle.left = "0";
+    bodyStyle.right = "0";
+    bodyStyle.width = "100%";
 
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMenu();
+    const focusableLinks = () =>
+      Array.from(
+        mobileMenuRef.current?.querySelectorAll<HTMLAnchorElement>("a[href]") ??
+          []
+      );
+    focusableLinks()[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeMenu();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const links = focusableLinks();
+      const first = links[0];
+      const last = links[links.length - 1];
+      if (!first || !last) return;
+
+      if (!mobileMenuRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
-    window.addEventListener("keydown", handleEscape);
+    const desktopQuery = window.matchMedia("(min-width: 64rem)");
+    const handleBreakpointChange = (event: MediaQueryListEvent) => {
+      if (event.matches) closeMenu();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    desktopQuery.addEventListener("change", handleBreakpointChange);
 
     return () => {
-      style.overflow = "";
-      style.position = "";
-      style.top = "";
-      style.left = "";
-      style.right = "";
-      style.width = "";
+      Object.assign(bodyStyle, previousStyles);
       window.scrollTo(0, scrollY);
-      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("keydown", handleKeyDown);
+      desktopQuery.removeEventListener("change", handleBreakpointChange);
+      previousFocus?.focus();
     };
   }, [isMenuOpen, closeMenu]);
+
+  const menuTransition = {
+    duration: reduceMotion ? 0 : 0.25,
+    ease: [0.22, 1, 0.36, 1] as const,
+  };
 
   return (
     <>
       <motion.header
         initial={false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className={`fixed top-0 left-0 flex w-full max-w-[100vw] items-center justify-between gap-4 border-b border-black/5 bg-white/70 px-4 py-3 backdrop-blur-md sm:px-10 sm:py-6 ${isMenuOpen ? "z-[130]" : "z-[100]"}`}
+        className={`fixed left-0 top-0 z-[100] flex w-full max-w-[100vw] items-center justify-between gap-4 border-b border-black/5 bg-white/90 px-4 py-3 backdrop-blur-md sm:px-8 sm:py-4 ${
+          isMenuOpen ? "z-[130]" : ""
+        }`}
         style={{
           paddingTop: "max(0.75rem, env(safe-area-inset-top))",
           paddingLeft: "max(1rem, env(safe-area-inset-left))",
           paddingRight: "max(1rem, env(safe-area-inset-right))",
         }}
       >
-        <div className="min-w-0 flex-1 text-left text-sm font-medium text-zinc-900 sm:flex-none">
-          <span className="block truncate sm:whitespace-normal">
-            Fawwaz Hirogest Putra Andaya
-          </span>
-        </div>
+        <a
+          href="#top"
+          className="min-w-0 text-left text-sm font-semibold tracking-tight text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+        >
+          <span className="block truncate">Fawwaz Hirogest Putra Andaya</span>
+        </a>
 
         <nav
           aria-label="Main navigation"
-          className="hidden items-center justify-end gap-8 text-sm font-medium text-zinc-800 sm:flex"
+          className="hidden items-center justify-end gap-5 text-sm font-medium lg:flex xl:gap-7"
         >
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.href}
               href={link.href}
               label={link.label}
-              className="hover:text-zinc-950"
+              active={activeSection === link.href}
             />
           ))}
         </nav>
 
-        <HamburgerButton isOpen={isMenuOpen} onClick={toggleMenu} />
+        <HamburgerButton
+          isOpen={isMenuOpen}
+          onClick={toggleMenu}
+          buttonRef={menuButtonRef}
+          reduceMotion={reduceMotion}
+        />
       </motion.header>
 
       <AnimatePresence>
         {isMenuOpen && (
           <>
             <motion.button
-              key="mobile-nav-overlay"
               type="button"
-              initial={{ opacity: 0 }}
+              initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              transition={menuTransition}
               onClick={closeMenu}
-              aria-label="Close menu overlay"
-              className="fixed inset-0 z-[110] touch-none bg-black/40 backdrop-blur-[2px] sm:hidden"
+              aria-label="Close menu"
+              className="fixed inset-0 z-[110] touch-none bg-black/35 lg:hidden"
             />
 
             <motion.nav
-              key="mobile-nav-drawer"
+              ref={mobileMenuRef}
               id="mobile-nav-menu"
-              initial={{ x: "100%" }}
+              initial={reduceMotion ? false : { x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              transition={menuTransition}
               aria-label="Mobile navigation"
-              className="fixed top-0 right-0 z-[120] flex h-[100dvh] w-[min(85vw,320px)] flex-col overflow-y-auto overscroll-contain border-l border-black/5 bg-white/95 shadow-2xl backdrop-blur-xl sm:hidden"
+              className="fixed right-0 top-0 z-[120] flex h-[100dvh] w-[min(85vw,340px)] flex-col overflow-y-auto overscroll-contain border-l border-black/5 bg-white shadow-2xl lg:hidden"
               style={{
                 paddingTop: "max(5rem, calc(env(safe-area-inset-top) + 4rem))",
                 paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
@@ -188,24 +294,16 @@ export default function Navbar() {
               }}
             >
               <ul className="flex flex-col gap-1 px-6">
-                {NAV_LINKS.map((link, index) => (
-                  <motion.li
-                    key={link.href}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{
-                      duration: 0.3,
-                      delay: 0.05 + index * 0.05,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
                     <NavLink
                       href={link.href}
                       label={link.label}
+                      active={activeSection === link.href}
                       onClick={closeMenu}
-                      className="block rounded-lg px-3 py-4 text-lg font-medium text-zinc-800 hover:bg-zinc-50 hover:text-zinc-950 active:bg-zinc-100"
+                      className="block rounded-lg px-3 py-4 text-lg hover:bg-zinc-50 hover:text-zinc-950"
                     />
-                  </motion.li>
+                  </li>
                 ))}
               </ul>
             </motion.nav>

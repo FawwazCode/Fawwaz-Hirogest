@@ -1,372 +1,281 @@
 "use client";
 
+import LogoLoop from "../../components/LogoLoop";
 import { motion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import {
+  SiBootstrap,
+  SiCss,
+  SiFigma,
+  SiGit,
+  SiGithub,
+  SiHtml5,
+  SiJavascript,
+  SiLaravel,
+  SiLucide,
+  SiMongodb,
+  SiMysql,
+  SiNextdotjs,
+  SiNodedotjs,
+  SiPhp,
+  SiPostgresql,
+  SiPostman,
+  SiPrisma,
+  SiReact,
+  SiSupabase,
+  SiTailwindcss,
+  SiTypescript,
+  SiUbuntu,
+  SiVercel,
+} from "react-icons/si";
+import type { IconType } from "react-icons";
 
-type Tech = {
-  label: string;
-  icon: string;
+type TechCategory = "Frontend" | "Backend" | "Data" | "Tools";
+
+type TechStackItem = {
+  name: string;
+  icon: IconType;
+  url: string;
+  brandColor: string;
+  category: TechCategory;
 };
 
-function Icon({ src }: { src: string }) {
-  return (
-    <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-50/50 ring-1 ring-black/5 backdrop-blur-sm transition-all duration-500 group-hover:scale-110 group-hover:bg-white group-hover:ring-black/10 group-hover:shadow-lg group-focus:scale-110 group-focus:bg-white group-focus:ring-black/10 group-focus:shadow-lg">
-      <img
-        src={src}
-        alt=""
-        width={32}
-        height={32}
-        className="h-8 w-8 object-contain"
-        loading="lazy"
-        onError={(e) => {
-          const target = e.currentTarget;
-          target.style.display = "none";
-        }}
-      />
-    </span>
-  );
-}
-
-function Mark({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="bg-gradient-to-r from-[rgb(var(--accent-1)/1)] to-[rgb(var(--accent-2)/1)] bg-clip-text text-transparent">
-      {children}
-    </span>
-  );
-}
-
-const techs: Tech[] = [
-  // ========================================
-  // FRONTEND - 8
-  // ========================================
+export const techStackConfig: TechStackItem[] = [
+  // Frontend
   {
-    label: "HTML5",
-    icon: "https://cdn.simpleicons.org/html5/E34F26",
+    name: "React",
+    icon: SiReact,
+    url: "https://react.dev",
+    brandColor: "#61DAFB",
+    category: "Frontend",
   },
   {
-    label: "CSS",
-    icon: "https://cdn.simpleicons.org/css/663399",
+    name: "Next.js",
+    icon: SiNextdotjs,
+    url: "https://nextjs.org",
+    brandColor: "#000000",
+    category: "Frontend",
   },
   {
-    label: "JavaScript",
-    icon: "https://cdn.simpleicons.org/javascript/F7DF1E",
+    name: "TypeScript",
+    icon: SiTypescript,
+    url: "https://www.typescriptlang.org",
+    brandColor: "#3178C6",
+    category: "Frontend",
   },
   {
-    label: "Next.js",
-    icon: "https://cdn.simpleicons.org/nextdotjs/000000",
+    name: "Tailwind CSS",
+    icon: SiTailwindcss,
+    url: "https://tailwindcss.com",
+    brandColor: "#06B6D4",
+    category: "Frontend",
   },
   {
-    label: "Lucide React",
-    icon: "https://cdn.simpleicons.org/lucide/61DAFB",
+    name: "JavaScript",
+    icon: SiJavascript,
+    url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    brandColor: "#F7DF1E",
+    category: "Frontend",
   },
   {
-    label: "React",
-    icon: "https://cdn.simpleicons.org/react/61DAFB",
+    name: "HTML5",
+    icon: SiHtml5,
+    url: "https://developer.mozilla.org/en-US/docs/Web/HTML",
+    brandColor: "#E34F26",
+    category: "Frontend",
   },
   {
-    label: "Tailwind CSS",
-    icon: "https://cdn.simpleicons.org/tailwindcss/06B6D4",
+    name: "CSS3",
+    icon: SiCss,
+    url: "https://developer.mozilla.org/en-US/docs/Web/CSS",
+    brandColor: "#1572B6",
+    category: "Frontend",
   },
   {
-    label: "Bootstrap",
-    icon: "https://cdn.simpleicons.org/bootstrap/7952B3",
-  },
-
-  // ========================================
-  // BACKEND & DATABASE - 8
-  // ========================================
-  {
-    label: "Laravel",
-    icon: "https://cdn.simpleicons.org/laravel/FF2D20",
+    name: "Lucide React",
+    icon: SiLucide,
+    url: "https://lucide.dev",
+    brandColor: "#3e9392",
+    category: "Frontend",
   },
   {
-    label: "PHP",
-    icon: "https://cdn.simpleicons.org/php/777BB4",
-  },
-  {
-    label: "MySQL",
-    icon: "https://cdn.simpleicons.org/mysql/4479A1",
-  },
-  {
-    label: "PostgreSQL",
-    icon: "https://cdn.simpleicons.org/postgresql/4169E1",
-  },
-  {
-    label: "MongoDB",
-    icon: "https://cdn.simpleicons.org/mongodb/47A248",
-  },
-  {
-    label: "Node.js",
-    icon: "https://cdn.simpleicons.org/nodedotjs/5FA04E",
-  },
-  {
-    label: "Supabase",
-    icon: "https://cdn.simpleicons.org/supabase/3ECF8E",
+    name: "Bootstrap",
+    icon: SiBootstrap,
+    url: "https://getbootstrap.com",
+    brandColor: "#7952B3",
+    category: "Frontend",
   },
 
-  // ========================================
-  // TOOLS - 8
-  // ========================================
+  // Backend
   {
-    label: "Git",
-    icon: "https://cdn.simpleicons.org/git/F05032",
+    name: "Node.js",
+    icon: SiNodedotjs,
+    url: "https://nodejs.org",
+    brandColor: "#339933",
+    category: "Backend",
   },
   {
-    label: "GitHub",
-    icon: "https://cdn.simpleicons.org/github/181717",
+    name: "PHP",
+    icon: SiPhp,
+    url: "https://www.php.net",
+    brandColor: "#777BB4",
+    category: "Backend",
   },
   {
-    label: "Figma",
-    icon: "https://cdn.simpleicons.org/figma/F24E1E",
+    name: "Laravel",
+    icon: SiLaravel,
+    url: "https://laravel.com",
+    brandColor: "#FF2D20",
+    category: "Backend",
   },
   {
-    label: "Vercel",
-    icon: "https://cdn.simpleicons.org/vercel/000000",
+    name: "Supabase",
+    icon: SiSupabase,
+    url: "https://supabase.com",
+    brandColor: "#3ECF8E",
+    category: "Backend",
+  },
+
+  // Database & ORM
+  {
+    name: "PostgreSQL",
+    icon: SiPostgresql,
+    url: "https://www.postgresql.org",
+    brandColor: "#4169E1",
+    category: "Data",
   },
   {
-    label: "Postman",
-    icon: "https://cdn.simpleicons.org/postman/FF6C37",
+    name: "MySQL",
+    icon: SiMysql,
+    url: "https://www.mysql.com",
+    brandColor: "#4479A1",
+    category: "Data",
   },
   {
-    label: "Ubuntu",
-    icon: "https://cdn.simpleicons.org/ubuntu/E95420",
+    name: "MongoDB",
+    icon: SiMongodb,
+    url: "https://www.mongodb.com",
+    brandColor: "#47A248",
+    category: "Data",
+  },
+  {
+    name: "Prisma",
+    icon: SiPrisma,
+    url: "https://www.prisma.io",
+    brandColor: "#2D3748",
+    category: "Data",
+  },
+
+  // Tools
+  {
+    name: "Figma",
+    icon: SiFigma,
+    url: "https://figma.com",
+    brandColor: "#F05032",
+    category: "Tools",
+  },
+  {
+    name: "Git",
+    icon: SiGit,
+    url: "https://git-scm.com",
+    brandColor: "#F05032",
+    category: "Tools",
+  },
+  {
+    name: "GitHub",
+    icon: SiGithub,
+    url: "https://github.com",
+    brandColor: "#181717",
+    category: "Tools",
+  },
+  {
+    name: "Postman",
+    icon: SiPostman,
+    url: "https://postman.com",
+    brandColor: "#FF6C37",
+    category: "Tools",
+  },
+  {
+    name: "Ubuntu",
+    icon: SiUbuntu,
+    url: "https://ubuntu.com",
+    brandColor: "#E95420",
+    category: "Tools",
+  },
+  {
+    name: "Vercel",
+    icon: SiVercel,
+    url: "https://vercel.com",
+    brandColor: "#000000",
+    category: "Tools",
   },
 ];
 
+const techLogos = techStackConfig.map(
+  ({ name, icon: Icon, url, brandColor }) => ({
+    node: <Icon aria-hidden="true" focusable="false" />,
+    title: name,
+    ariaLabel: name,
+    href: url,
+    hoverColor: brandColor,
+  })
+);
+
+function Mark({ children }: { children: React.ReactNode }) {
+  return <span className="text-zinc-500">{children}</span>;
+}
+
 export default function TechStack() {
-  const reduceMotion = false;
-
-  const container = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: 0.08,
-        delayChildren: 0.1,
-      },
-    },
-  } as const;
-
-  const item = {
-    hidden: {
-      opacity: 0,
-      y: 20,
-      scale: 0.9,
-      filter: "blur(4px)",
-    },
-    show: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      filter: "blur(0px)",
-      transition: {
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    },
-  } as const;
-
-const frontend = techs.slice(0, 8);
-const backend = techs.slice(8, 15);
-const tools = techs.slice(15, 21);
+  const reduceMotion = usePrefersReducedMotion();
 
   return (
     <section
       id="techstack"
-      className="relative w-full overflow-hidden border-t border-black/5"
+      aria-labelledby="techstack-heading"
+      className="relative w-full overflow-hidden border-t border-black/5 py-20 sm:py-24"
     >
-      <div className="mx-auto w-full max-w-6xl px-6 py-24 sm:px-10 sm:py-32">
-        {/* ========================================
-            HEADER
-        ======================================== */}
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: reduceMotion ? 0 : 14,
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: true,
-            amount: 0.25,
-          }}
-          transition={{
-            duration: 0.7,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <h2 className="text-balance text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
-            Tech <Mark>Stack</Mark>
-          </h2>
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        whileInView={{
+          opacity: 1,
+          y: 0,
+        }}
+        viewport={{
+          once: true,
+          amount: 0.25,
+        }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.55,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="mx-auto mb-9 max-w-3xl px-6 text-center sm:mb-11"
+      >
+      <h2
+        id="techstack-heading"
+        className="text-balance text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl"
+      >
+          Tech <Mark>Stack</Mark>
+        </h2>
 
-          <p className="mt-4 text-pretty text-sm leading-7 tracking-tight text-zinc-600 sm:text-base">
-            Tools I use to build fast, clean, and maintainable products.
-          </p>
-        </motion.div>
+        <p className="mt-4 text-pretty text-sm leading-7 tracking-tight text-zinc-600 sm:text-base">
+          Tools I use to build fast, clean, and maintainable products.
+        </p>
+      </motion.div>
 
-        {/* ========================================
-            FRONTEND
-        ======================================== */}
-        <div className="mx-auto mt-16 max-w-5xl">
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.2,
-            }}
-            transition={{
-              duration: 0.6,
-            }}
-            className="text-center"
-          >
-            <h3 className="mb-8 text-xl font-semibold tracking-tight text-zinc-950">
-              Frontend
-            </h3>
-          </motion.div>
-
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="show"
-            viewport={{
-              once: true,
-              margin: "-20% 0px -20% 0px",
-            }}
-            className="flex flex-wrap justify-center gap-x-8 gap-y-8 sm:gap-x-10 sm:gap-y-9"
-          >
-            {frontend.map((tech) => (
-              <motion.div
-                key={tech.label}
-                variants={item}
-                tabIndex={0}
-                className="group flex w-20 flex-col items-center gap-3 outline-none"
-              >
-                <Icon src={tech.icon} />
-
-                <span className="whitespace-nowrap text-xs font-medium tracking-tight text-zinc-500 transition-colors duration-300 group-hover:text-zinc-950 group-focus:text-zinc-950">
-                  {tech.label}
-                </span>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* ========================================
-            BACKEND & DATABASE
-        ======================================== */}
-        <div className="mx-auto mt-16 max-w-5xl">
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.2,
-            }}
-            transition={{
-              duration: 0.6,
-            }}
-            className="text-center"
-          >
-            <h3 className="mb-8 text-xl font-semibold tracking-tight text-zinc-950">
-              Backend & Database
-            </h3>
-          </motion.div>
-
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="show"
-            viewport={{
-              once: true,
-              margin: "-20% 0px -20% 0px",
-            }}
-            className="flex flex-wrap justify-center gap-x-8 gap-y-8 sm:gap-x-10 sm:gap-y-9"
-          >
-            {backend.map((tech) => (
-              <motion.div
-                key={tech.label}
-                variants={item}
-                tabIndex={0}
-                className="group flex w-20 flex-col items-center gap-3 outline-none"
-              >
-                <Icon src={tech.icon} />
-
-                <span className="whitespace-nowrap text-xs font-medium tracking-tight text-zinc-500 transition-colors duration-300 group-hover:text-zinc-950 group-focus:text-zinc-950">
-                  {tech.label}
-                </span>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* ========================================
-            TOOLS
-        ======================================== */}
-        <div className="mx-auto mt-16 max-w-5xl">
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.2,
-            }}
-            transition={{
-              duration: 0.6,
-            }}
-            className="text-center"
-          >
-            <h3 className="mb-8 text-xl font-semibold tracking-tight text-zinc-950">
-              Tools
-            </h3>
-          </motion.div>
-
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="show"
-            viewport={{
-              once: true,
-              margin: "-20% 0px -20% 0px",
-            }}
-            className="flex flex-wrap justify-center gap-x-8 gap-y-8 sm:gap-x-10 sm:gap-y-9"
-          >
-            {tools.map((tech) => (
-              <motion.div
-                key={tech.label}
-                variants={item}
-                tabIndex={0}
-                className="group flex w-20 flex-col items-center gap-3 outline-none"
-              >
-                <Icon src={tech.icon} />
-
-                <span className="whitespace-nowrap text-xs font-medium tracking-tight text-zinc-500 transition-colors duration-300 group-hover:text-zinc-950 group-focus:text-zinc-950">
-                  {tech.label}
-                </span>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </div>
+      <LogoLoop
+        logos={techLogos}
+        speed={36}
+        direction="left"
+        logoHeight="clamp(1.75rem, 3.5vw, 2.5rem)"
+        labels="hover"
+        layout="wave"
+        gap="clamp(1.5rem, 4vw, 3rem)"
+        color="#71717a"
+        pauseOnHover
+        scaleOnHover={false}
+        intro={false}
+        ariaLabel="Technology stack"
+      />
     </section>
   );
 }

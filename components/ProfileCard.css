@@ -29,8 +29,8 @@
   border-radius: calc(var(--pc-radius) + 10px);
   background: var(--pc-frame);
   box-shadow: var(--pc-frame-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
   transform: rotateX(var(--pc-rotate-x)) rotateY(var(--pc-rotate-y));
   will-change: transform;
 }
@@ -359,6 +359,14 @@
 @media (hover: hover) {
   .profile-card__contact:hover {
     filter: var(--pc-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .profile-card__body,
+    .profile-card__photo,
+    .profile-card__contact {
+      transition: none;
+    }
   }
 
   .profile-card__contact:hover:active {

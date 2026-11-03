@@ -1,8 +1,11 @@
+
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform, useScroll } from "framer-motion";
-import { useCallback, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Navbar from "./Navbar";
+import ShapeGrid from "@/components/ShapeGrid";
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 
 type HeroProps = {
   name?: string;
@@ -11,176 +14,123 @@ type HeroProps = {
 };
 
 export default function Hero({
-  name = "FULLSTACK",
+  name = "FULL STACK",
   highlight = "DEVELOPER",
-  subtitle = "",
+  subtitle = "I build responsive web applications with thoughtful frontend experiences and reliable backend systems.",
 }: HeroProps) {
-  const pointerX = useMotionValue(0.5);
-  const pointerY = useMotionValue(0.5);
-
-  const { scrollY } = useScroll();
-  const heroOpacity = useTransform(scrollY, [0, 500], [1, 0]);
-  const heroScale = useTransform(scrollY, [0, 500], [1, 0.95]);
-  const heroY = useTransform(scrollY, [0, 500], [0, 100]);
-
-  const floatX = useSpring(useTransform(pointerX, [0, 1], [-18, 18]), {
-    damping: 22,
-    stiffness: 100,
-  });
-  const floatY = useSpring(useTransform(pointerY, [0, 1], [-14, 14]), {
-    damping: 22,
-    stiffness: 100,
-  });
-
-  const glowX = useSpring(useTransform(pointerX, [0, 1], [20, -20]), {
-    damping: 26,
-    stiffness: 120,
-  });
-  const glowY = useSpring(useTransform(pointerY, [0, 1], [10, -10]), {
-    damping: 26,
-    stiffness: 120,
-  });
-
-  const textRotateX = useSpring(useTransform(pointerY, [0, 1], [10, -10]), { damping: 30, stiffness: 80 });
-  const textRotateY = useSpring(useTransform(pointerX, [0, 1], [-10, 10]), { damping: 30, stiffness: 80 });
-
-  const bgFloatX1 = useSpring(useTransform(pointerX, [0, 1], [-40, 40]), { damping: 40, stiffness: 50 });
-  const bgFloatY1 = useSpring(useTransform(pointerY, [0, 1], [-40, 40]), { damping: 40, stiffness: 50 });
-
-  const bgFloatX2 = useSpring(useTransform(pointerX, [0, 1], [30, -30]), { damping: 40, stiffness: 50 });
-  const bgFloatY2 = useSpring(useTransform(pointerY, [0, 1], [30, -30]), { damping: 40, stiffness: 50 });
-
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const handlePointerMove = useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
-      pointerX.set((event.clientX - rect.left) / rect.width);
-      pointerY.set((event.clientY - rect.top) / rect.height);
-    },
-    [pointerX, pointerY]
-  );
-
-  const handlePointerLeave = useCallback(() => {
-    pointerX.set(0.5);
-    pointerY.set(0.5);
-  }, [pointerX, pointerY]);
-
-  useEffect(() => {
-    pointerX.set(0.5);
-    pointerY.set(0.5);
-  }, [pointerX, pointerY]);
+  const reduceMotion = usePrefersReducedMotion();
 
   return (
-    <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white text-zinc-950">
-      <Navbar />
-
-      <div className="pointer-events-none absolute inset-0 bg-white" />
-
-      <motion.div 
-        style={{ opacity: heroOpacity, scale: heroScale }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+    <section
+      aria-labelledby="hero-heading"
+      id="top"
+      className="relative flex min-h-[min(900px,100svh)] items-center overflow-hidden bg-[#050505] text-white"
+    >
+      {/* ShapeGrid Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
       >
-        {/* Lingkaran dipisah ke sudut-sudut */}
-        <motion.div 
-          style={{ x: bgFloatX1, y: bgFloatY1 }}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 2, ease: "easeOut", delay: 0.2 }}
-          className="absolute -top-[20%] -left-[10%] h-[500px] w-[500px] rounded-full bg-[rgba(220,38,38,0.15)] blur-[140px]" 
+        <ShapeGrid
+          lineColor="#2a2734"
+          horverBorder="#ffffff"
+          horverFill="#ffffff"
+          shape="square"
+          cellSize="44"
+          lineWidth="1"
+          speed="0.6"
+          fillOpacity="0.15"
+          tiltX="58"
+          tiltY="0"
+          radius="2"
+          trail="0.9"
+          glow="0.45"
+          twinkle="0"
+          fade="1"
         />
-        <motion.div 
-          style={{ x: bgFloatX2, y: bgFloatY2 }}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 2, ease: "easeOut", delay: 0.4 }}
-          className="absolute -bottom-[20%] -right-[10%] h-[600px] w-[600px] rounded-full bg-[rgba(0,0,0,0.12)] blur-[140px]" 
-        />
-        <motion.div 
-          style={{ x: bgFloatX2, y: bgFloatY1 }}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 2, ease: "easeOut", delay: 0.6 }}
-          className="absolute -bottom-[10%] -left-[20%] h-[400px] w-[400px] rounded-full bg-[rgba(220,38,38,0.1)] blur-[120px]" 
-        />
-        <motion.div 
-          style={{ x: bgFloatX1, y: bgFloatY2 }}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 2, ease: "easeOut", delay: 0.8 }}
-          className="absolute -top-[10%] -right-[20%] h-[400px] w-[400px] rounded-full bg-[rgba(0,0,0,0.08)] blur-[120px]" 
-        />
-        
-        {/* Garis grid dibuat lebih tebal dan membentuk kotak-kotak */}
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(15,23,42,0.06),rgba(15,23,42,0.06)_2px,transparent_2px,transparent_40px),repeating-linear-gradient(90deg,rgba(15,23,42,0.06),rgba(15,23,42,0.06)_2px,transparent_2px,transparent_40px)]" />
-      </motion.div>
+      </div>
 
-      <motion.div 
-        style={{ opacity: heroOpacity, scale: heroScale, y: heroY }}
-        className="relative z-10 mx-auto w-full max-w-6xl px-6 py-24 sm:px-10 sm:py-32"
-      >
+      {/* Background Overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_65%_55%_at_50%_30%,rgba(255,255,255,0.035),transparent_72%)]"
+      />
+
+      {/* Bottom Gradient */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-[#050505] to-transparent"
+      />
+
+      {/* Navbar */}
+      <div className="relative z-20">
+        <Navbar />
+      </div>
+
+      {/* Hero Content */}
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-20 pt-32 sm:px-10 sm:pb-24 sm:pt-36">
         <motion.div
-          ref={containerRef}
-          onMouseMove={handlePointerMove}
-          onMouseLeave={handlePointerLeave}
-          className="relative w-full"
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.7,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="mx-auto max-w-5xl text-center"
         >
-          <motion.div
-            style={{ x: glowX, y: glowY }}
-            className="pointer-events-none absolute -left-10 top-16 h-80 w-80 rounded-full bg-[rgba(0,0,0,0.08)] blur-3xl"
-          />
-          <motion.div
-            style={{ x: floatX, y: floatY }}
-            className="pointer-events-none absolute right-0 top-24 h-72 w-72 rounded-full bg-[rgba(220,38,38,0.1)] blur-3xl"
-          />
+          {/* Main Heading */}
+          <h1
+            id="hero-heading"
+            className="text-balance font-display text-[clamp(3rem,10vw,8rem)] leading-[0.92] tracking-[-0.055em] text-white"
+          >
+            <span className="block">{name}</span>
 
-          <div className="relative" style={{ perspective: 1000 }}>
-            <motion.div 
-              style={{ rotateX: textRotateX, rotateY: textRotateY }}
-              className="flex flex-col items-center justify-center gap-3 text-center sm:gap-4"
+            <span className="mt-2 block text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.85)] sm:mt-3">
+              {highlight}
+            </span>
+          </h1>
+
+          {/* Subtitle */}
+          <p className="mx-auto mt-7 max-w-2xl text-pretty text-sm leading-7 text-zinc-400 sm:mt-9 sm:text-base sm:leading-8 md:text-lg">
+            {subtitle}
+          </p>
+
+          {/* Action Buttons */}
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3 sm:mt-10">
+            {/* Primary Button */}
+            <a
+              href="#projects"
+              className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black transition-all duration-300 hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
             >
-              <div>
-                <motion.h1
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-                  whileHover={{ scale: 1.05, y: -8, rotate: -1.5, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-                  className="font-archivo text-[clamp(3.5rem,10vw,9rem)] font-black leading-[0.81] tracking-[-0.05em] text-zinc-950"
-                >
-                  {name}
-                </motion.h1>
-              </div>
+              View projects
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
 
-              <div>
-                <motion.h1
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
-                  whileHover={{ scale: 1.05, y: -8, rotate: 1.5, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-                  className="font-archivo-black text-[clamp(3.5rem,10vw,9rem)] font-bold leading-[0.81] tracking-[-0.05em] text-transparent"
-                  style={{ WebkitTextStroke: "1.8px rgba(15,23,42,0.95)" }}
-                >
-                  {highlight}
-                </motion.h1>
-              </div>
-
-              <motion.p 
-                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
-                className="max-w-3xl text-xs sm:text-sm font-medium uppercase tracking-[0.35em] text-zinc-500 md:text-base"
-              >
-                Subtle motion, premium scale, and an elevated portfolio presence.
-              </motion.p>
-            </motion.div>
+            {/* Secondary Button */}
+            <a
+              href="#contact"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-zinc-700 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-zinc-200 backdrop-blur-sm transition-all duration-300 hover:border-zinc-400 hover:bg-white/[0.08] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+            >
+              Get in touch
+            </a>
           </div>
         </motion.div>
-      </motion.div>
+
+        {/* Scroll Indicator */}
+        <a
+          href="#about"
+          aria-label="Scroll to About"
+          className="absolute bottom-7 left-1/2 hidden -translate-x-1/2 rounded-full border border-zinc-800 bg-white/[0.03] p-2 text-zinc-400 transition-all duration-300 hover:border-zinc-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:inline-flex"
+        >
+          <ArrowDown
+            aria-hidden="true"
+            className="h-5 w-5"
+          />
+        </a>
+      </div>
     </section>
   );
 }

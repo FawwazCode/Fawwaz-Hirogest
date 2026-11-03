@@ -119,7 +119,7 @@ const ProfileCard = ({
   theme = 'dark',
   backdropColor,
   radius = 16,
-  holo = 0.8,
+  holo = 1,
   glare = 0.5,
   enableTilt = true,
   tiltStrength = 12,
