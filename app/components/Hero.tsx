@@ -33,8 +33,8 @@ export default function Hero({
       >
         <ShapeGrid
           lineColor="#2a2734"
-          hoverBorder="#ffffff"
-          hoverFill="#ffffff"
+          hoverColor="#ffffff"
+          hoverFillColor="#ffffff"
           shape="square"
           cellSize={44}
           lineWidth={1}
