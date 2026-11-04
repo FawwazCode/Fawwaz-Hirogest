@@ -33,20 +33,20 @@ export default function Hero({
       >
         <ShapeGrid
           lineColor="#2a2734"
-          horverBorder="#ffffff"
-          horverFill="#ffffff"
+          hoverBorder="#ffffff"
+          hoverFill="#ffffff"
           shape="square"
-          cellSize="44"
-          lineWidth="1"
-          speed="0.6"
-          fillOpacity="0.15"
-          tiltX="58"
-          tiltY="0"
-          radius="2"
-          trail="0.9"
-          glow="0.45"
-          twinkle="0"
-          fade="1"
+          cellSize={44}
+          lineWidth={1}
+          speed={0.6}
+          fillOpacity={0.15}
+          tiltX={58}
+          tiltY={0}
+          radius={2}
+          trail={0.9}
+          glow={0.45}
+          twinkle={0}
+          fade={1}
         />
       </div>
 

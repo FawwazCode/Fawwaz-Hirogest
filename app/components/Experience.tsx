@@ -52,6 +52,7 @@ const experiences: ExperienceItem[] = [
       "Node.js",
       "Tailwind CSS",
       "PostgreSQL",
+      "Postman",
       "MongoDB",
     ],
   },
