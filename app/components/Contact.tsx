@@ -1,9 +1,11 @@
+
 "use client";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import BorderGlow from "@/components/BorderGlow";
 import {
   Mail,
   Send,
@@ -53,7 +55,6 @@ type ContactProps = {
   github?: string;
   linkedin?: string;
   instagram?: string;
-  /** Override Formspree endpoint (defaults to FORMSPREE_ENDPOINT / env). */
   formspreeUrl?: string;
 };
 
@@ -83,7 +84,7 @@ function buildLinks({
       label: "Email",
       href: `mailto:${email}`,
       value: email,
-      icon: <Mail className="h-5 w-5" strokeWidth={1.5} />,
+      icon: <Mail className="h-5 w-5" strokeWidth={1.6} />,
     },
     {
       label: "GitHub",
@@ -107,24 +108,44 @@ function buildLinks({
 }
 
 const socialLinkClass =
-  "group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white px-4 py-3.5 transition-[border-color,background-color] duration-200 hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2";
+  "group flex w-full items-center gap-4 rounded-xl p-3.5 text-left transition-colors duration-200 hover:bg-white/[0.035] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400";
 
 const socialIconClass =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-white transition-colors duration-200 group-hover:bg-red-700";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.045] text-zinc-300 transition-colors duration-200 group-hover:border-white/[0.14] group-hover:bg-white/[0.08] group-hover:text-white";
 
 const inputBase =
-  "w-full rounded-lg border bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-zinc-400 hover:border-zinc-300 focus:border-red-600 focus:shadow-[0_0_0_3px_rgba(220,38,38,0.1)] focus:ring-0";
+  "w-full rounded-xl border bg-white/[0.035] px-4 py-3 text-sm text-white outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-zinc-600 hover:border-white/[0.18] hover:bg-white/[0.045] focus:border-sky-400/60 focus:bg-white/[0.05] focus:shadow-[0_0_0_3px_rgba(56,189,248,0.08)] disabled:cursor-not-allowed disabled:opacity-50";
 
 function validateClient(data: ContactFormData): FieldErrors {
   const errors: FieldErrors = {};
+
   if (data.website?.trim()) return errors;
+
   if (!data.name.trim()) errors.name = "Name is required.";
-  if (!data.email.trim()) errors.email = "Email is required.";
-  else if (!EMAIL_REGEX.test(data.email.trim()))
+
+  if (!data.email.trim()) {
+    errors.email = "Email is required.";
+  } else if (!EMAIL_REGEX.test(data.email.trim())) {
     errors.email = "Please enter a valid email.";
+  }
+
   if (!data.message.trim()) errors.message = "Message is required.";
+
   return errors;
 }
+
+const borderGlowProps = {
+  edgeSensitivity: 30,
+  glowColor: "280 100 75",
+  backgroundColor: "#0b0b0b",
+  borderRadius: 16,
+  glowRadius: 40,
+  glowIntensity: 0.8,
+  coneSpread: 25,
+  animated: true,
+  colors: ["#a1a1aa", "#71717a", "#38bdf8"],
+  fillOpacity: 0,
+};
 
 export default function Contact({
   title = "Contact",
@@ -137,6 +158,7 @@ export default function Contact({
 }: ContactProps) {
   const reduceMotion = usePrefersReducedMotion();
   const links = buildLinks({ email, github, linkedin, instagram });
+
   const formRef = useRef<HTMLFormElement>(null);
   const isSubmittingRef = useRef(false);
 
@@ -151,6 +173,7 @@ export default function Contact({
       if (isSubmittingRef.current) return;
 
       const formData = new FormData(event.currentTarget);
+
       const payload: ContactFormData = {
         name: String(formData.get("name") ?? "").trim(),
         email: String(formData.get("email") ?? "").trim(),
@@ -159,6 +182,7 @@ export default function Contact({
       };
 
       const clientErrors = validateClient(payload);
+
       if (Object.keys(clientErrors).length > 0) {
         setFieldErrors(clientErrors);
         setStatus("error");
@@ -200,7 +224,9 @@ export default function Contact({
         formRef.current?.reset();
       } catch {
         setStatus("error");
-        setFeedback("Network error. Please check your connection and try again.");
+        setFeedback(
+          "Network error. Please check your connection and try again."
+        );
       } finally {
         isSubmittingRef.current = false;
       }
@@ -209,10 +235,12 @@ export default function Contact({
   );
 
   const isLoading = status === "loading";
+
   const inputError = (field: keyof ContactFormData) =>
     fieldErrors[field]
-      ? "border-red-500 focus:border-red-600 focus:shadow-[0_0_0_3px_rgba(220,38,38,0.12)]"
-      : "border-zinc-200/80";
+      ? "border-red-500/70 focus:border-red-400 focus:shadow-[0_0_0_3px_rgba(239,68,68,0.1)]"
+      : "border-white/[0.1]";
+
   const sectionVariants = {
     hidden: {},
     visible: {
@@ -222,6 +250,7 @@ export default function Contact({
       },
     },
   };
+
   const itemVariants = {
     hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 14 },
     visible: {
@@ -238,14 +267,15 @@ export default function Contact({
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="contact-mesh relative w-full overflow-hidden border-t border-black/5"
+      className="relative w-full overflow-hidden border-t border-white/[0.07] bg-[#050505] text-white"
     >
-      <div className="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(239,68,68,0.08)_0%,transparent_70%)] blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(24,24,27,0.06)_0%,transparent_70%)] blur-3xl" />
-      <div className="hero-noise pointer-events-none absolute inset-0" />
+      {/* Background Decoration */}
+      <div className="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.045)_0%,transparent_70%)] blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(161,161,170,0.045)_0%,transparent_70%)] blur-3xl" />
+      <div className="hero-noise pointer-events-none absolute inset-0 opacity-30" />
 
       <div
-        className="relative mx-auto w-full max-w-6xl px-5 py-20 sm:px-10 sm:py-28"
+        className="relative mx-auto w-full max-w-6xl px-5 py-20 sm:px-10 sm:py-24 lg:py-28"
         style={{ paddingBottom: "max(5rem, env(safe-area-inset-bottom))" }}
       >
         <motion.div
@@ -253,222 +283,274 @@ export default function Contact({
           initial={reduceMotion ? false : "hidden"}
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16 lg:items-start"
+          className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-16"
         >
+          {/* Left Column */}
           <motion.div variants={itemVariants}>
             <div className="max-w-lg">
-              <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.035] px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-400 sm:text-[11px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
                 Get in touch
               </span>
+
               <h2
                 id="contact-heading"
-                className="mt-5 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl"
+                className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-[46px]"
               >
                 {title}
               </h2>
-              <p className="mt-4 text-pretty text-sm leading-relaxed text-zinc-600 sm:text-base">
+
+              <p className="mt-4 max-w-md text-pretty text-sm leading-7 text-zinc-500 sm:text-base">
                 {subtitle}
               </p>
             </div>
 
+            {/* Social Links */}
             <nav
-              className="mt-10 flex flex-col gap-3"
+              className="mt-9 flex flex-col gap-3"
               aria-label="Social links"
             >
-              {links.map((link) => (
-                <Link
+              {links.map((link, index) => (
+                <BorderGlow
                   key={link.label}
-                  href={link.href}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={
-                    link.href.startsWith("http")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  className={socialLinkClass}
+                  {...borderGlowProps}
+                  className="w-full"
                 >
-                  <span className={socialIconClass}>{link.icon}</span>
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                      {link.label}
+                  <Link
+                    href={link.href}
+                    target={
+                      link.href.startsWith("http") ? "_blank" : undefined
+                    }
+                    rel={
+                      link.href.startsWith("http")
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className={socialLinkClass}
+                  >
+                    <span className={socialIconClass}>{link.icon}</span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                        {link.label}
+                      </span>
+
+                      <span className="mt-1 block truncate text-sm font-medium text-zinc-300 transition-colors group-hover:text-white">
+                        {link.value}
+                      </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-sm font-medium text-zinc-800 transition-colors group-hover:text-zinc-950">
-                      {link.value}
-                    </span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-400 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-900" />
-                </Link>
+
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-600 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-400" />
+                  </Link>
+                </BorderGlow>
               ))}
             </nav>
           </motion.div>
 
+          {/* Right Column - Contact Form */}
           <motion.div variants={itemVariants}>
-            <div className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_16px_50px_-40px_rgba(0,0,0,0.35)] sm:p-8">
-              <h3 className="relative text-lg font-semibold tracking-tight text-zinc-950 sm:text-xl">
-                Send a message
-              </h3>
-              <p className="relative mt-2 text-sm leading-relaxed text-zinc-500">
-                Fill out the form below and your message will be delivered directly
-                to my inbox.
-              </p>
-
-              <AnimatePresence mode="wait">
-                {(status === "success" || status === "error") && feedback && (
-                  <motion.div
-                    key={status}
-                    initial={{ opacity: 0, y: -8, height: 0 }}
-                    animate={{ opacity: 1, y: 0, height: "auto" }}
-                    exit={{ opacity: 0, y: -8, height: 0 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className={`relative mt-6 flex items-start gap-3 overflow-hidden rounded-xl border px-4 py-3.5 ${
-                      status === "success"
-                        ? "border-emerald-200/80 bg-emerald-50/80 text-emerald-900"
-                        : "border-red-200/80 bg-red-50/80 text-red-900"
-                    }`}
-                    role="alert"
-                  >
-                    {status === "success" ? (
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                    ) : (
-                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-                    )}
-                    <p className="text-sm leading-relaxed">{feedback}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <form
-                ref={formRef}
-                onSubmit={handleSubmit}
-                aria-busy={isLoading}
-                noValidate
-                className="relative mt-8 space-y-5"
-              >
-                {/* Formspree honeypot — must stay empty */}
-                <input
-                  type="text"
-                  name="_gotcha"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
-                  aria-hidden
-                />
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="mb-2 block text-xs font-medium uppercase tracking-wider text-zinc-500"
-                    >
-                      Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="contact-name"
-                      name="name"
-                      type="text"
-                      required
-                      autoComplete="name"
-                      disabled={isLoading}
-                      placeholder="Your name"
-                      aria-invalid={!!fieldErrors.name}
-                      aria-describedby={
-                        fieldErrors.name ? "contact-name-error" : undefined
-                      }
-                      className={`${inputBase} ${inputError("name")} disabled:cursor-not-allowed disabled:opacity-60`}
-                    />
-                    {fieldErrors.name && (
-                      <p
-                        id="contact-name-error"
-                        className="mt-1.5 text-xs text-red-600"
-                      >
-                        {fieldErrors.name}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="mb-2 block text-xs font-medium uppercase tracking-wider text-zinc-500"
-                    >
-                      Email <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      disabled={isLoading}
-                      placeholder="you@email.com"
-                      aria-invalid={!!fieldErrors.email}
-                      aria-describedby={
-                        fieldErrors.email ? "contact-email-error" : undefined
-                      }
-                      className={`${inputBase} ${inputError("email")} disabled:cursor-not-allowed disabled:opacity-60`}
-                    />
-                    {fieldErrors.email && (
-                      <p
-                        id="contact-email-error"
-                        className="mt-1.5 text-xs text-red-600"
-                      >
-                        {fieldErrors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
+            <BorderGlow
+              {...borderGlowProps}
+              className="w-full"
+            >
+              <div className="w-full p-5 sm:p-7 lg:p-8">
                 <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="mb-2 block text-xs font-medium uppercase tracking-wider text-zinc-500"
-                  >
-                    Message <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={5}
-                    required
-                    disabled={isLoading}
-                    placeholder="Tell me about your project..."
-                    aria-invalid={!!fieldErrors.message}
-                    aria-describedby={
-                      fieldErrors.message ? "contact-message-error" : undefined
-                    }
-                    className={`${inputBase} ${inputError("message")} resize-none disabled:cursor-not-allowed disabled:opacity-60`}
-                  />
-                  {fieldErrors.message && (
-                    <p
-                      id="contact-message-error"
-                      className="mt-1.5 text-xs text-red-600"
-                    >
-                      {fieldErrors.message}
-                    </p>
-                  )}
+                  <h3 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
+                    Send a message
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-zinc-500">
+                    Fill out the form below and your message will be delivered
+                    directly to my inbox.
+                  </p>
                 </div>
 
-                <motion.button
-                  type="submit"
-                  disabled={isLoading}
-                  whileHover={
-                    reduceMotion || isLoading ? undefined : { scale: 1.02 }
-                  }
-                  whileTap={
-                    reduceMotion || isLoading ? undefined : { scale: 0.98 }
-                  }
-                  className="group relative flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-zinc-950 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+                {/* Form Feedback */}
+                <AnimatePresence mode="wait">
+                  {(status === "success" || status === "error") &&
+                    feedback && (
+                      <motion.div
+                        key={status}
+                        initial={{ opacity: 0, y: -8, height: 0 }}
+                        animate={{ opacity: 1, y: 0, height: "auto" }}
+                        exit={{ opacity: 0, y: -8, height: 0 }}
+                        transition={{
+                          duration: 0.35,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className={`mt-6 flex items-start gap-3 overflow-hidden rounded-xl border px-4 py-3.5 ${
+                          status === "success"
+                            ? "border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-300"
+                            : "border-red-500/20 bg-red-500/[0.07] text-red-300"
+                        }`}
+                        role="alert"
+                      >
+                        {status === "success" ? (
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                        ) : (
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                        )}
+
+                        <p className="text-sm leading-6">{feedback}</p>
+                      </motion.div>
+                    )}
+                </AnimatePresence>
+
+                <form
+                  ref={formRef}
+                  onSubmit={handleSubmit}
+                  aria-busy={isLoading}
+                  noValidate
+                  className="mt-7 space-y-5"
                 >
+                  {/* Formspree Honeypot */}
+                  <input
+                    type="text"
+                    name="_gotcha"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+                    aria-hidden
+                  />
+
+                  {/* Name & Email */}
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="contact-name"
+                        className="mb-2 block text-xs font-medium text-zinc-300"
+                      >
+                        Name <span className="text-red-400">*</span>
+                      </label>
+
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        required
+                        autoComplete="name"
+                        disabled={isLoading}
+                        placeholder="Your name"
+                        aria-invalid={!!fieldErrors.name}
+                        aria-describedby={
+                          fieldErrors.name
+                            ? "contact-name-error"
+                            : undefined
+                        }
+                        className={`${inputBase} ${inputError("name")}`}
+                      />
+
+                      {fieldErrors.name && (
+                        <p
+                          id="contact-name-error"
+                          className="mt-2 text-xs text-red-400"
+                        >
+                          {fieldErrors.name}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        className="mb-2 block text-xs font-medium text-zinc-300"
+                      >
+                        Email <span className="text-red-400">*</span>
+                      </label>
+
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        disabled={isLoading}
+                        placeholder="you@email.com"
+                        aria-invalid={!!fieldErrors.email}
+                        aria-describedby={
+                          fieldErrors.email
+                            ? "contact-email-error"
+                            : undefined
+                        }
+                        className={`${inputBase} ${inputError("email")}`}
+                      />
+
+                      {fieldErrors.email && (
+                        <p
+                          id="contact-email-error"
+                          className="mt-2 text-xs text-red-400"
+                        >
+                          {fieldErrors.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Message */}
+                  <div>
+                    <label
+                      htmlFor="contact-message"
+                      className="mb-2 block text-xs font-medium text-zinc-300"
+                    >
+                      Message <span className="text-red-400">*</span>
+                    </label>
+
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      rows={5}
+                      required
+                      disabled={isLoading}
+                      placeholder="Tell me about your project..."
+                      aria-invalid={!!fieldErrors.message}
+                      aria-describedby={
+                        fieldErrors.message
+                          ? "contact-message-error"
+                          : undefined
+                      }
+                      className={`${inputBase} ${inputError("message")} min-h-[140px] resize-y`}
+                    />
+
+                    {fieldErrors.message && (
+                      <p
+                        id="contact-message-error"
+                        className="mt-2 text-xs text-red-400"
+                      >
+                        {fieldErrors.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Submit Button */}
+                  <motion.button
+                    type="submit"
+                    disabled={isLoading}
+                    whileHover={
+                      reduceMotion || isLoading ? undefined : { scale: 1.01 }
+                    }
+                    whileTap={
+                      reduceMotion || isLoading ? undefined : { scale: 0.98 }
+                    }
+                    className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white px-6 py-3.5 text-sm font-semibold text-black transition-colors duration-200 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0b]"
+                  >
                     {isLoading ? (
-                      <Loader2 className="relative h-4 w-4 animate-spin motion-reduce:animate-none" />
-                  ) : (
-                    <Send className="relative h-4 w-4" strokeWidth={1.5} />
-                  )}
-                  <span className="relative">
-                    {isLoading ? "Sending..." : "Send Message"}
-                  </span>
-                </motion.button>
-              </form>
-            </div>
+                      <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                    ) : (
+                      <Send className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.7} />
+                    )}
+
+                    <span>
+                      {isLoading ? "Sending..." : "Send Message"}
+                    </span>
+                  </motion.button>
+
+                  <p className="text-center text-[11px] leading-5 text-zinc-600">
+                    Your information will only be used to respond to your
+                    message.
+                  </p>
+                </form>
+              </div>
+            </BorderGlow>
           </motion.div>
         </motion.div>
       </div>

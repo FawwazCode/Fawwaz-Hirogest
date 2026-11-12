@@ -1,6 +1,8 @@
+
 "use client";
 
 import { motion } from "framer-motion";
+import BorderGlow from "@/components/BorderGlow";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 
 type ExperienceItem = {
@@ -65,134 +67,200 @@ export default function Experience() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="relative w-full border-t border-black/5"
+      className="relative w-full overflow-hidden border-t border-white/[0.07] bg-[#050505] text-white"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-24 sm:px-10 sm:py-28">
+      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:px-10 sm:py-24 lg:py-28">
+
+        {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: reduceMotion ? 0 : 14 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{
-            duration: reduceMotion ? 0 : 0.7,
+            duration: reduceMotion ? 0 : 0.65,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="mx-auto max-w-3xl text-center"
+          className="mx-auto mb-14 max-w-2xl text-center sm:mb-16"
         >
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.035] px-3.5 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+            <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-400 sm:text-[11px]">
+              Career Journey
+            </span>
+          </div>
+
           <h2
             id="experience-heading"
-            className="text-balance text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl"
+            className="text-balance text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-[42px]"
           >
             Experience
           </h2>
-          <p className="mt-4 text-pretty text-sm leading-7 tracking-tight text-zinc-600 sm:text-base">
-            Professional work across product development and freelance projects.
+
+          <p className="mx-auto mt-4 max-w-lg text-pretty text-sm leading-7 text-zinc-500 sm:text-[15px]">
+            My professional journey through software development, technical
+            collaboration, and building digital products.
           </p>
         </motion.div>
 
-        <ol className="relative mx-auto mt-12 max-w-4xl space-y-6 before:absolute before:bottom-8 before:left-[7px] before:top-8 before:w-px before:bg-zinc-200 sm:mt-14 sm:space-y-8">
+        {/* Experience Timeline */}
+        <ol className="relative mx-auto max-w-4xl space-y-7 before:absolute before:bottom-10 before:left-[7px] before:top-8 before:w-px before:bg-gradient-to-b before:from-red-500/50 before:via-white/10 before:to-transparent sm:space-y-9">
+
           {experiences.map((experience, index) => (
             <motion.li
               key={experience.company}
-              initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{
                 duration: reduceMotion ? 0 : 0.65,
-                delay: reduceMotion ? 0 : index * 0.08,
+                delay: reduceMotion ? 0 : index * 0.1,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative pl-8 sm:pl-10"
             >
+              {/* Timeline Marker */}
               <span
                 aria-hidden="true"
-                className="absolute left-0 top-7 h-4 w-4 rounded-full border-[3px] border-white bg-red-600 shadow-[0_0_0_1px_rgba(220,38,38,0.28)]"
+                className="absolute left-0 top-7 z-10 flex h-4 w-4 items-center justify-center rounded-full border-[3px] border-[#050505] bg-red-500 shadow-[0_0_0_1px_rgba(239,68,68,0.5)]"
               />
-              <article className="rounded-xl border border-black/10 bg-white p-5 shadow-[0_18px_55px_-45px_rgba(0,0,0,0.22)] sm:p-7">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <h3 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
-                      {experience.company}
-                    </h3>
-                    <p className="mt-1 text-sm font-medium text-zinc-700 sm:text-base">
-                      {experience.position}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-                    <span className="rounded-full border border-black/10 bg-black/[0.03] px-3 py-1 text-xs font-medium text-zinc-700">
-                      {experience.employmentType}
-                    </span>
-                    <span className="rounded-full border border-red-600/15 bg-red-600/[0.06] px-3 py-1 text-xs font-medium text-red-700">
-                      {experience.period}
-                    </span>
-                  </div>
-                </div>
 
-                {experience.project && (
-                  <div className="mt-6 rounded-xl border border-black/5 bg-zinc-50/80 p-4 sm:p-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">
-                      Project
-                    </p>
-                    <h4 className="mt-2 text-base font-semibold text-zinc-900">
-                      {experience.project.name}
-                    </h4>
-                    <p className="mt-1 text-sm leading-6 text-zinc-600">
-                      {experience.project.description}
-                    </p>
-                    {experience.project.authentication && (
-                      <p className="mt-3 border-t border-black/5 pt-3 text-sm leading-6 text-zinc-600">
-                        <span className="font-medium text-zinc-800">
-                          Authentication:{" "}
-                        </span>
-                        {experience.project.authentication}
+              {/* BorderGlow Experience Card */}
+              <BorderGlow
+                edgeSensitivity={30}
+                glowColor="280 100 75"
+                backgroundColor="#0b0b0b"
+                borderRadius={16}
+                glowRadius={40}
+                glowIntensity={0.8}
+                coneSpread={25}
+                animated={true}
+                colors={["#a1a1aa", "#71717a", "#38bdf8"]}
+                fillOpacity={0}
+                className="w-full"
+              >
+                <div className="w-full p-5 sm:p-7 lg:p-8">
+
+                  {/* Company & Employment Information */}
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                        {experience.company}
+                      </h3>
+
+                      <p className="mt-2 text-sm font-medium leading-6 text-zinc-300 sm:text-base">
+                        {experience.position}
                       </p>
-                    )}
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap gap-2 sm:max-w-[240px] sm:justify-end">
+                      <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-zinc-400">
+                        {experience.employmentType}
+                      </span>
+
+                      <span className="rounded-full border border-red-500/20 bg-red-500/[0.07] px-3 py-1.5 text-[11px] font-medium text-red-300">
+                        {experience.period}
+                      </span>
+                    </div>
                   </div>
-                )}
 
-                <div className="mt-6">
-                  <h4 className="text-sm font-semibold text-zinc-900">
-                    Responsibilities & contributions
-                  </h4>
-                  <ul className="mt-3 space-y-2.5">
-                    {experience.responsibilities.map((responsibility) => (
-                      <li
-                        key={responsibility}
-                        className="flex gap-3 text-sm leading-6 text-zinc-600"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-red-600"
-                        />
-                        <span>{responsibility}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  {/* Project Information */}
+                  {experience.project && (
+                    <div className="mt-7 rounded-xl border border-white/[0.07] bg-white/[0.025] p-4 sm:p-5">
 
-                {experience.technologies && (
-                  <div className="mt-6 border-t border-black/5 pt-5">
-                    <h4 className="text-sm font-semibold text-zinc-900">
-                      Technologies
+                      <div className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                          Featured Project
+                        </p>
+                      </div>
+
+                      <h4 className="mt-3 text-base font-semibold tracking-tight text-white sm:text-lg">
+                        {experience.project.name}
+                      </h4>
+
+                      <p className="mt-2 text-sm leading-7 text-zinc-400">
+                        {experience.project.description}
+                      </p>
+
+                      {experience.project.authentication && (
+                        <div className="mt-4 border-t border-white/[0.07] pt-4">
+                          <p className="text-xs font-medium text-zinc-300">
+                            Authentication
+                          </p>
+                          <p className="mt-1.5 text-sm leading-6 text-zinc-500">
+                            {experience.project.authentication}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Responsibilities */}
+                  <div className="mt-7">
+                    <h4 className="text-sm font-semibold text-zinc-200">
+                      Responsibilities & Contributions
                     </h4>
-                    <ul
-                      aria-label={`${experience.company} technologies`}
-                      className="mt-3 flex flex-wrap gap-2"
-                    >
-                      {experience.technologies.map((technology) => (
+
+                    <ul className="mt-4 space-y-3">
+                      {experience.responsibilities.map((responsibility) => (
                         <li
-                          key={technology}
-                          className="rounded-full border border-black/10 bg-black/[0.03] px-3 py-1 text-xs font-medium tracking-tight text-zinc-700"
+                          key={responsibility}
+                          className="flex gap-3 text-sm leading-7 text-zinc-400"
                         >
-                          {technology}
+                          <span
+                            aria-hidden="true"
+                            className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-red-400/80"
+                          />
+                          <span>{responsibility}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
-                )}
-              </article>
+
+                  {/* Technologies */}
+                  {experience.technologies && (
+                    <div className="mt-7 border-t border-white/[0.07] pt-6">
+                      <h4 className="text-sm font-semibold text-zinc-200">
+                        Technologies & Tools
+                      </h4>
+
+                      <ul
+                        aria-label={`${experience.company} technologies`}
+                        className="mt-4 flex flex-wrap gap-2"
+                      >
+                        {experience.technologies.map((technology) => (
+                          <li
+                            key={technology}
+                            className="rounded-lg border border-white/[0.09] bg-white/[0.035] px-3 py-1.5 text-xs font-medium tracking-tight text-zinc-400 transition-colors duration-200 hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-zinc-200"
+                          >
+                            {technology}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                </div>
+              </BorderGlow>
             </motion.li>
           ))}
         </ol>
+
+        {/* Bottom Caption */}
+        <motion.p
+          initial={reduceMotion ? false : { opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.6,
+            delay: reduceMotion ? 0 : 0.15,
+          }}
+          className="mt-12 text-center text-[11px] tracking-wide text-zinc-600 sm:text-xs"
+        >
+          Growing through experience, one project at a time.
+        </motion.p>
+
       </div>
     </section>
   );

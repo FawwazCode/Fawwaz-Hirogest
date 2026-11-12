@@ -3,8 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  // Github,
+  ExternalLink,
+} from "lucide-react";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import BorderGlow from "@/components/BorderGlow";
 
 type Project = {
   title: string;
@@ -89,11 +94,13 @@ export default function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative w-full border-t border-black/5"
+      className="relative w-full border-t border-white/[0.08] bg-black text-white"
     >
-      <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:px-10 sm:py-24">
+      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+
+        {/* Section Heading */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{
@@ -102,97 +109,174 @@ export default function Projects() {
           }}
           className="mx-auto max-w-3xl text-center"
         >
+          <span className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-zinc-500">
+            <span className="h-px w-6 bg-zinc-600" />
+            My Work
+            <span className="h-px w-6 bg-zinc-600" />
+          </span>
+
           <h2
             id="projects-heading"
-            className="text-balance text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl"
+            className="text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl"
           >
-            Projects
+            Selected Projects
           </h2>
-          <p className="mt-4 text-pretty text-sm leading-7 text-zinc-600 sm:text-base">
-            A selection of applications and web experiences I have worked on.
+
+          <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-7 text-zinc-400 sm:text-base">
+            A collection of applications and digital experiences,
+            built with attention to detail, functionality, and user experience.
           </p>
         </motion.div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+        {/* Projects Grid */}
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+
           {projects.map((project, index) => (
             <motion.article
               key={project.title}
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.12 }}
               transition={{
-                duration: reduceMotion ? 0 : 0.5,
-                delay: reduceMotion ? 0 : (index % 3) * 0.06,
+                duration: reduceMotion ? 0 : 0.55,
+                delay: reduceMotion ? 0 : (index % 3) * 0.07,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="group flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-[0_16px_40px_-28px_rgba(0,0,0,0.3)]"
+              className="relative h-full"
             >
-              <div className="relative aspect-[16/9] overflow-hidden border-b border-zinc-100 bg-zinc-50">
-                <Image
-                  src={`/${project.imageSrc}`}
-                  alt={`${project.title} preview`}
-                  fill
-                  className="object-contain transition-transform duration-300 group-hover:scale-[1.015] motion-reduce:transition-none"
-                  sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw"
-                />
-              </div>
+              <BorderGlow
+                edgeSensitivity={30}
+                glowColor="280 100 75"
+                backgroundColor="#0b0b0b"
+                borderRadius={16}
+                glowRadius={40}
+                glowIntensity={0.8}
+                coneSpread={25}
+                animated={true}
+                colors={["#a1a1aa", "#71717a", "#38bdf8"]}
+                fillOpacity={0}
+                className="group relative isolate flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0b0b] transition-colors duration-300 hover:border-white/[0.16]"
+              >
 
-              <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <h3 className="text-pretty text-lg font-semibold tracking-tight text-zinc-950">
-                  {project.title}
-                </h3>
-                <p className="mt-2 text-pretty text-sm leading-6 text-zinc-600">
-                  {project.description}
-                </p>
+                
+                {/* Image Preview */}
+<div className="relative overflow-hidden rounded-t-2xl border-b border-white/[0.07] bg-[#101010] p-2">
+  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#0A0A0A]">
+    <Image
+      src={`/${project.imageSrc}`}
+      alt={`${project.title} preview`}
+      fill
+      priority={index < 3}
+      sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw"
+      className="rounded-xl object-contain object-center"
+    />
 
-                <ul
-                  aria-label={`${project.title} technologies`}
-                  className="mt-5 flex flex-wrap gap-2"
-                >
-                  {project.tech.map((technology) => (
-                    <li
-                      key={technology}
-                      className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700"
-                    >
-                      {technology}
-                    </li>
-                  ))}
-                </ul>
+    {/* Image Overlay */}
+    <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-t from-black/10 via-transparent to-transparent" />
 
-                {(project.liveHref && project.liveHref !== "#") ||
-                project.githubHref ? (
-                  <div className="mt-auto flex flex-wrap gap-4 border-t border-zinc-100 pt-4">
-                    {project.liveHref && project.liveHref !== "#" && (
-                      <Link
-                        href={project.liveHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-zinc-900 transition-colors hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
-                      >
-                        Live demo
-                        <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                      </Link>
-                    )}
-                    {project.githubHref && (
-                      <Link
-                        href={project.githubHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-zinc-700 transition-colors hover:text-zinc-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
-                      >
-                        GitHub
-                        <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                      </Link>
-                    )}
-                  </div>
-                ) : (
-                  <p className="mt-auto border-t border-zinc-100 pt-4 text-xs text-zinc-500">
-                    Demo unavailable
+    {/* Project Number */}
+    <div className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-white/[0.12] bg-black/65 px-3 py-1.5 backdrop-blur-md">
+      <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
+      <span className="text-[10px] font-medium tracking-[0.12em] text-white/90">
+        PROJECT {String(index + 1).padStart(2, "0")}
+      </span>
+    </div>
+
+    {/* Preview Indicator */}
+    {project.liveHref && project.liveHref !== "#" && (
+      <div className="absolute bottom-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.12] bg-black/65 text-white backdrop-blur-md transition-all duration-300 group-hover:rotate-45 group-hover:bg-white group-hover:text-black">
+        <ArrowUpRight size={15} strokeWidth={1.8} />
+      </div>
+    )}
+  </div>
+</div>
+
+
+                {/* Card Content */}
+                <div className="relative flex flex-1 flex-col p-5 sm:p-6">
+
+                  {/* Project Title */}
+                  <h3 className="text-[17px] font-semibold leading-snug tracking-tight text-white transition-colors duration-300 group-hover:text-zinc-300">
+                    {project.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="mt-2.5 line-clamp-3 min-h-[4.5rem] text-[13px] leading-[1.75] text-zinc-400">
+                    {project.description}
                   </p>
-                )}
-              </div>
+
+                  {/* Technologies */}
+                  <div className="mt-5">
+                    <span className="mb-2.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-500">
+                      Technologies
+                    </span>
+
+                    <ul
+                      aria-label={`${project.title} technologies`}
+                      className="flex flex-wrap gap-1.5"
+                    >
+                      {project.tech.map((technology) => (
+                        <li
+                          key={technology}
+                          className="rounded-md border border-white/[0.08] bg-white/[0.035] px-2.5 py-1.5 text-[10px] font-medium tracking-wide text-zinc-300 transition-colors duration-200 group-hover:border-white/[0.12] group-hover:bg-white/[0.055]"
+                        >
+                          {technology}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Card Footer */}
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4 mt-6">
+
+                    <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-600">
+                      Project Details
+                    </span>
+
+                    <div className="flex items-center gap-4">
+
+                      {/* {project.githubHref && (
+                        <Link
+                          href={project.githubHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View ${project.title} source code on GitHub`}
+                          className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                        >
+                          <Github size={14} strokeWidth={1.8} />
+                          GitHub
+                        </Link>
+                      )} */}
+
+                      {project.liveHref && project.liveHref !== "#" ? (
+                        <Link
+                          href={project.liveHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View ${project.title} live demo`}
+                          className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                        >
+                          Live Demo
+                          <ExternalLink
+                            size={13}
+                            strokeWidth={1.8}
+                            className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          />
+                        </Link>
+                      ) : (
+                        <span className="text-xs font-medium text-zinc-600">
+                          Coming Soon
+                        </span>
+                      )}
+
+                    </div>
+                  </div>
+
+                </div>
+              </BorderGlow>
             </motion.article>
           ))}
+
         </div>
       </div>
     </section>

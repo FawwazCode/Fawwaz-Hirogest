@@ -1,3 +1,4 @@
+
 "use client";
 
 import LogoLoop from "../../components/LogoLoop";
@@ -29,6 +30,7 @@ import {
   SiVercel,
 } from "react-icons/si";
 import type { IconType } from "react-icons";
+import TechText from "@/components/TechText";
 
 type TechCategory = "Frontend" | "Backend" | "Data" | "Tools";
 
@@ -221,10 +223,6 @@ const techLogos = techStackConfig.map(
   })
 );
 
-function Mark({ children }: { children: React.ReactNode }) {
-  return <span className="text-zinc-500">{children}</span>;
-}
-
 export default function TechStack() {
   const reduceMotion = usePrefersReducedMotion();
 
@@ -232,50 +230,105 @@ export default function TechStack() {
     <section
       id="techstack"
       aria-labelledby="techstack-heading"
-      className="relative w-full overflow-hidden border-t border-black/5 py-20 sm:py-24"
+      className="relative w-full overflow-hidden border-t border-zinc-200 bg-white py-20 sm:py-24 lg:py-28"
     >
+      {/* Section Header */}
       <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-        whileInView={{
-          opacity: 1,
-          y: 0,
-        }}
+        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{
           once: true,
-          amount: 0.25,
+          amount: 0.3,
         }}
         transition={{
-          duration: reduceMotion ? 0 : 0.55,
+          duration: reduceMotion ? 0 : 0.65,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="mx-auto mb-9 max-w-3xl px-6 text-center sm:mb-11"
+        className="mx-auto mb-12 max-w-7xl px-6 sm:mb-16"
       >
-      <h2
-        id="techstack-heading"
-        className="text-balance text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl"
-      >
-          Tech <Mark>Stack</Mark>
-        </h2>
+        <div className="mx-auto max-w-2xl text-center">
+          {/* Eyebrow */}
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500 sm:text-[11px]">
+              Technologies & Tools
+            </span>
+          </div>
 
-        <p className="mt-4 text-pretty text-sm leading-7 tracking-tight text-zinc-600 sm:text-base">
-          Tools I use to build fast, clean, and maintainable products.
-        </p>
+          {/* Heading */}
+          <h2
+            id="techstack-heading"
+            className="text-balance text-3xl font-semibold tracking-[-0.04em] text-zinc-950 sm:text-4xl lg:text-[42px]"
+          >
+            <TechText />
+          </h2>
+
+          {/* Description */}
+          <p className="mx-auto mt-4 max-w-lg text-pretty text-sm leading-7 text-zinc-600 sm:text-[15px]">
+            The technologies and tools I use to design, develop, and build
+            reliable web applications.
+          </p>
+        </div>
       </motion.div>
 
-      <LogoLoop
-        logos={techLogos}
-        speed={36}
-        direction="left"
-        logoHeight="clamp(1.75rem, 3.5vw, 2.5rem)"
-        labels="hover"
-        layout="wave"
-        gap="clamp(1.5rem, 4vw, 3rem)"
-        color="#71717a"
-        pauseOnHover
-        scaleOnHover={false}
-        intro={false}
-        ariaLabel="Technology stack"
-      />
+      {/* Technology Logo Slider */}
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{
+          once: true,
+          amount: 0.2,
+        }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.7,
+          delay: reduceMotion ? 0 : 0.1,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="relative mx-auto w-full"
+      >
+        {/* Top Divider */}
+        <div className="mx-auto mb-8 h-px w-full max-w-7xl bg-gradient-to-r from-transparent via-zinc-200 to-transparent" />
+
+        {/* Logo Loop Container */}
+        <div className="relative py-5">
+          {/* Left & Right Fade */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-white to-transparent sm:w-24 lg:w-40" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-white to-transparent sm:w-24 lg:w-40" />
+
+          <LogoLoop
+            logos={techLogos}
+            speed={36}
+            direction="left"
+            logoHeight="35px"
+            labels="hover"
+            layout="line"
+            focus={1}
+            gap="32px"
+            color="#71717a"
+            pauseOnHover
+            scaleOnHover={true}
+            intro={false}
+            ariaLabel="Technology stack"
+          />
+        </div>
+
+        {/* Bottom Divider */}
+        <div className="mx-auto mt-8 h-px w-full max-w-7xl bg-gradient-to-r from-transparent via-zinc-200 to-transparent" />
+      </motion.div>
+
+      {/* Supporting Caption */}
+      <motion.p
+        initial={reduceMotion ? false : { opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.6,
+          delay: reduceMotion ? 0 : 0.2,
+        }}
+        className="mt-8 px-6 text-center text-[11px] tracking-wide text-zinc-500 sm:text-xs"
+      >
+        Always learning. Always building.
+      </motion.p>
     </section>
   );
 }
