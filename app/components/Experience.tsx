@@ -4,6 +4,7 @@
 import { motion } from "framer-motion";
 import BorderGlow from "@/components/BorderGlow";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import { getScrollRevealProps } from "@/lib/scroll-reveal";
 
 type ExperienceItem = {
   company: string;
@@ -73,13 +74,7 @@ export default function Experience() {
 
         {/* Section Header */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.65,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          {...getScrollRevealProps(reduceMotion)}
           className="mx-auto mb-14 max-w-2xl text-center sm:mb-16"
         >
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.035] px-3.5 py-1.5">
@@ -108,14 +103,10 @@ export default function Experience() {
           {experiences.map((experience, index) => (
             <motion.li
               key={experience.company}
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.65,
-                delay: reduceMotion ? 0 : index * 0.1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              {...getScrollRevealProps(reduceMotion, {
+                delay: index * 0.07,
+                distance: 16,
+              })}
               className="relative pl-8 sm:pl-10"
             >
               {/* Timeline Marker */}
@@ -249,13 +240,7 @@ export default function Experience() {
 
         {/* Bottom Caption */}
         <motion.p
-          initial={reduceMotion ? false : { opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.6,
-            delay: reduceMotion ? 0 : 0.15,
-          }}
+          {...getScrollRevealProps(reduceMotion, { delay: 0.08 })}
           className="mt-12 text-center text-[11px] tracking-wide text-zinc-600 sm:text-xs"
         >
           Growing through experience, one project at a time.

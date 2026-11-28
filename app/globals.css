@@ -96,7 +96,17 @@ html {
   scroll-padding-top: 5rem;
 }
 
+html:not([data-scroll-reveal-ready]) [data-scroll-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-scroll-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   html {
     scroll-behavior: auto;
   }
