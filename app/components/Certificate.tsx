@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import { getScrollRevealProps } from "@/lib/scroll-reveal";
 
 type CertificateItem = {
   title: string;
@@ -119,13 +120,7 @@ export default function Certificate() {
     >
       <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:px-10 sm:py-24">
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.55,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          {...getScrollRevealProps(reduceMotion)}
           className="mx-auto max-w-3xl text-center"
         >
           <h2
@@ -143,14 +138,10 @@ export default function Certificate() {
           {certificates.map((certificate, index) => (
             <motion.article
               key={certificate.title}
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.5,
-                delay: reduceMotion ? 0 : index * 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              {...getScrollRevealProps(reduceMotion, {
+                delay: index * 0.06,
+                distance: 12,
+              })}
               className="overflow-hidden rounded-xl border border-zinc-200 bg-white"
             >
               <button

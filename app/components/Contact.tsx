@@ -7,6 +7,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import BorderGlow from "@/components/BorderGlow";
 import {
+  createScrollRevealVariants,
+  scrollRevealViewport,
+} from "@/lib/scroll-reveal";
+import {
   Mail,
   Send,
   ArrowUpRight,
@@ -245,23 +249,13 @@ export default function Contact({
     hidden: {},
     visible: {
       transition: {
-        staggerChildren: reduceMotion ? 0 : 0.07,
-        delayChildren: reduceMotion ? 0 : 0.04,
+        staggerChildren: reduceMotion ? 0 : 0.06,
+        delayChildren: reduceMotion ? 0 : 0.03,
       },
     },
   };
 
-  const itemVariants = {
-    hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 14 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reduceMotion ? 0 : 0.55,
-        ease: [0.22, 1, 0.36, 1] as const,
-      },
-    },
-  };
+  const itemVariants = createScrollRevealVariants(reduceMotion);
 
   return (
     <section
@@ -279,14 +273,15 @@ export default function Contact({
         style={{ paddingBottom: "max(5rem, env(safe-area-inset-bottom))" }}
       >
         <motion.div
+          data-scroll-reveal=""
           variants={sectionVariants}
           initial={reduceMotion ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={scrollRevealViewport}
           className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-16"
         >
           {/* Left Column */}
-          <motion.div variants={itemVariants}>
+          <motion.div data-scroll-reveal="" variants={itemVariants}>
             <div className="max-w-lg">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.035] px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-400 sm:text-[11px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
@@ -348,7 +343,7 @@ export default function Contact({
           </motion.div>
 
           {/* Right Column - Contact Form */}
-          <motion.div variants={itemVariants}>
+          <motion.div data-scroll-reveal="" variants={itemVariants}>
             <BorderGlow
               {...borderGlowProps}
               className="w-full"
@@ -371,11 +366,15 @@ export default function Contact({
                     feedback && (
                       <motion.div
                         key={status}
-                        initial={{ opacity: 0, y: -8, height: 0 }}
+                        initial={
+                          reduceMotion
+                            ? false
+                            : { opacity: 0, y: -8, height: 0 }
+                        }
                         animate={{ opacity: 1, y: 0, height: "auto" }}
                         exit={{ opacity: 0, y: -8, height: 0 }}
                         transition={{
-                          duration: 0.35,
+                          duration: reduceMotion ? 0 : 0.35,
                           ease: [0.22, 1, 0.36, 1],
                         }}
                         className={`mt-6 flex items-start gap-3 overflow-hidden rounded-xl border px-4 py-3.5 ${

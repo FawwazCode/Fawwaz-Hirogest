@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import BorderGlow from "@/components/BorderGlow";
+import { getScrollRevealProps } from "@/lib/scroll-reveal";
 
 type Project = {
   title: string;
@@ -100,13 +101,7 @@ export default function Projects() {
 
         {/* Section Heading */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.6,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          {...getScrollRevealProps(reduceMotion)}
           className="mx-auto max-w-3xl text-center"
         >
           <span className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-zinc-500">
@@ -134,14 +129,10 @@ export default function Projects() {
           {projects.map((project, index) => (
             <motion.article
               key={project.title}
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.55,
-                delay: reduceMotion ? 0 : (index % 3) * 0.07,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              {...getScrollRevealProps(reduceMotion, {
+                delay: (index % 3) * 0.055,
+                distance: 16,
+              })}
               className="relative h-full"
             >
               <BorderGlow

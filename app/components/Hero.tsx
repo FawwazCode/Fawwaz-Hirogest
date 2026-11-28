@@ -3,7 +3,6 @@
 
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import Navbar from "./Navbar";
 import ShapeGrid from "@/components/ShapeGrid";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 
@@ -61,11 +60,6 @@ export default function Hero({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-[#050505] to-transparent"
       />
-
-      {/* Navbar */}
-      <div className="relative z-20">
-        <Navbar />
-      </div>
 
       {/* Hero Content */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-20 pt-32 sm:px-10 sm:pb-24 sm:pt-36">

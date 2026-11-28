@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import ProfileCard from "../../components/ProfileCard";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import { getScrollRevealProps } from "@/lib/scroll-reveal";
 
 type AboutProps = {
   title?: string;
@@ -24,24 +25,9 @@ export default function About({
       className="relative w-full border-t border-black/5"
     >
       <div className="mx-auto w-full max-w-5xl px-6 py-24 sm:px-10 sm:py-28">
-        <motion.div
-          initial={reduceMotion ? false : "hidden"}
-          whileInView="visible"
-          viewport={{ once: true, margin: "-30% 0px -30% 0px" }}
-          className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 text-center sm:gap-14 lg:grid-cols-[420px_1fr] lg:gap-16 lg:text-left"
-        >
+        <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 text-center sm:gap-14 lg:grid-cols-[420px_1fr] lg:gap-16 lg:text-left">
           <motion.div
-            variants={{
-              hidden: { opacity: 0, x: reduceMotion ? 0 : -24 },
-              visible: {
-                opacity: 1,
-                x: 0,
-                transition: {
-                  duration: reduceMotion ? 0 : 0.65,
-                  ease: [0.22, 1, 0.36, 1],
-                },
-              },
-            }}
+            {...getScrollRevealProps(reduceMotion)}
             className="mx-auto w-full max-w-[360px] lg:max-w-none"
           >
             <ProfileCard
@@ -59,74 +45,27 @@ export default function About({
 
           <div>
             <motion.h2
+              {...getScrollRevealProps(reduceMotion, { delay: 0.06 })}
               id="about-heading"
-              variants={{
-                hidden: { opacity: 0, y: reduceMotion ? 0 : 20 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    duration: reduceMotion ? 0 : 0.65,
-                    ease: [0.22, 1, 0.36, 1],
-                    delay: reduceMotion ? 0 : 0.1,
-                  },
-                },
-              }}
               className="text-balance text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl"
             >
               {title}
             </motion.h2>
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, scaleX: 0 },
-                visible: {
-                  opacity: 1,
-                  scaleX: 1,
-                  transition: {
-                    duration: reduceMotion ? 0 : 0.55,
-                    ease: [0.22, 1, 0.36, 1],
-                    delay: reduceMotion ? 0 : 0.15,
-                  },
-                },
-              }}
-              className="mx-auto mt-6 h-1 w-16 origin-center rounded-full bg-red-600 lg:origin-left lg:mx-0"
-            />
+            <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-red-600 lg:mx-0" />
             <motion.p
-              variants={{
-                hidden: { opacity: 0, y: reduceMotion ? 0 : 12 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    duration: reduceMotion ? 0 : 0.65,
-                    ease: [0.22, 1, 0.36, 1],
-                    delay: reduceMotion ? 0 : 0.2,
-                  },
-                },
-              }}
+              {...getScrollRevealProps(reduceMotion, { delay: 0.12 })}
               className="mt-6 text-pretty text-sm leading-relaxed tracking-tight text-zinc-600 sm:text-base lg:text-lg lg:leading-8"
             >
               {paragraph}
             </motion.p>
             <motion.p
-              variants={{
-                hidden: { opacity: 0, y: reduceMotion ? 0 : 12 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    duration: reduceMotion ? 0 : 0.65,
-                    ease: [0.22, 1, 0.36, 1],
-                    delay: reduceMotion ? 0 : 0.25,
-                  },
-                },
-              }}
+              {...getScrollRevealProps(reduceMotion, { delay: 0.18 })}
               className="mt-5 text-pretty text-xs leading-relaxed tracking-tight text-zinc-500 sm:text-sm"
             >
               {name}
             </motion.p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

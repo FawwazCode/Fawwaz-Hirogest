@@ -4,6 +4,7 @@
 import LogoLoop from "../../components/LogoLoop";
 import { motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+import { getScrollRevealProps } from "@/lib/scroll-reveal";
 import {
   SiBootstrap,
   SiCss,
@@ -234,16 +235,7 @@ export default function TechStack() {
     >
       {/* Section Header */}
       <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{
-          once: true,
-          amount: 0.3,
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.65,
-          ease: [0.22, 1, 0.36, 1],
-        }}
+        {...getScrollRevealProps(reduceMotion)}
         className="mx-auto mb-12 max-w-7xl px-6 sm:mb-16"
       >
         <div className="mx-auto max-w-2xl text-center">
@@ -273,17 +265,7 @@ export default function TechStack() {
 
       {/* Technology Logo Slider */}
       <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{
-          once: true,
-          amount: 0.2,
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.7,
-          delay: reduceMotion ? 0 : 0.1,
-          ease: [0.22, 1, 0.36, 1],
-        }}
+        {...getScrollRevealProps(reduceMotion, { delay: 0.06 })}
         className="relative mx-auto w-full"
       >
         {/* Top Divider */}
@@ -318,13 +300,7 @@ export default function TechStack() {
 
       {/* Supporting Caption */}
       <motion.p
-        initial={reduceMotion ? false : { opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.6,
-          delay: reduceMotion ? 0 : 0.2,
-        }}
+        {...getScrollRevealProps(reduceMotion, { delay: 0.08 })}
         className="mt-8 px-6 text-center text-[11px] tracking-wide text-zinc-500 sm:text-xs"
       >
         Always learning. Always building.

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import OpeningScreen from "./OpeningScreen";
+import Navbar from "./Navbar";
 import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 
 type HomeShellProps = {
@@ -11,6 +12,15 @@ type HomeShellProps = {
 export default function HomeShell({ children }: HomeShellProps) {
   const reduceMotion = usePrefersReducedMotion();
   const [isOpening, setIsOpening] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion || typeof IntersectionObserver === "undefined") return;
+
+    document.documentElement.dataset.scrollRevealReady = "true";
+    return () => {
+      delete document.documentElement.dataset.scrollRevealReady;
+    };
+  }, [reduceMotion]);
 
   useEffect(() => {
     if (
@@ -30,6 +40,7 @@ export default function HomeShell({ children }: HomeShellProps) {
   return (
     <>
       {children}
+      <Navbar />
       {isOpening && <OpeningScreen onComplete={() => setIsOpening(false)} />}
     </>
   );
